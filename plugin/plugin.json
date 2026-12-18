@@ -13,7 +13,8 @@
       "sketch.spline.fit_tolerance",
       "sketch.line",
       "sketch.solve",
-      "sketch.finish"
+      "sketch.finish",
+      "plugin.preview"
     ],
     "permissions": { "files": [{ "name": "airfoils", "read": true }] },
     "limits": { "fuel": 4000000000, "memory_mib": 64, "deadline_ms": 30000 },
@@ -22,7 +23,7 @@
         "name": "airfoil-profile",
         "kind": "command",
         "effect": "edit",
-        "slots": [{ "kind": "menu", "name": "Sketch", "label": "Airfoil Profile" }],
+        "slots": [{ "kind": "ribbon", "name": "Sketch", "label": "Airfoil Profile" }],
         "input_schema": {
           "type": "object",
           "additionalProperties": false,
@@ -48,7 +49,7 @@
             },
             "file": {
               "title": "File",
-              "description": "A Selig or Lednicer .dat file in the airfoil folder approved at install, such as goe174.dat (a path below it works too).",
+              "description": "The .dat file's name in the airfoil folder you approved at install, such as goe174.dat (not a full path; a subfolder like naca/n0012.dat works).",
               "type": "string",
               "default": "",
               "x-solidcraft-visible-when": { "field": "source", "eq": "file" }

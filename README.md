@@ -5,7 +5,7 @@ built on [airfoilgeo](https://github.com/jonbitzen/airfoilgeo).
 
 ## Airfoil Profile
 
-**Sketch > Airfoil Profile** draws an airfoil as a new sketch, ready to extrude into a rib or
+**Airfoil Profile** (Sketch tab, in the aerofab group; also Model tab > Plugins) draws an airfoil as a new sketch, ready to extrude into a rib or
 loft into a wing:
 
 - **Airfoil:** a NACA 4-digit designation, or a Selig or Lednicer `.dat` file from your airfoil

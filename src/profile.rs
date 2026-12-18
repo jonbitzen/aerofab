@@ -123,6 +123,8 @@ pub enum ProfileError {
     InvalidInput(String, String),
     /// A SolidCraft command failed: `(command, reason)`.
     CommandFailed(String, String),
+    /// The input is fine, but this run cannot handle it; the text says why.
+    Unsupported(String),
 }
 
 impl ProfileError {
@@ -156,6 +158,24 @@ pub fn build_airfoil(params: &Params, host: &mut dyn Host) -> Result<Airfoil, Pr
                 return Err(ProfileError::input(
                     "file",
                     "name the .dat file in the folder",
+                ));
+            }
+            if is_full_path(params.file.trim()) {
+                return Err(ProfileError::input(
+                    "file",
+                    format!(
+                        "{} is a full path: give the file's name in the airfoil folder approved \
+                         at install (Preferences > Plugins), such as goe174.dat",
+                        params.file.trim()
+                    ),
+                ));
+            }
+            // SolidCraft 0.67's dialog preview runs without the plugin's folder grants, and a
+            // refused read fails the whole run with "permission denied". Say what is going on
+            // instead; Draw Profile reads the file.
+            if is_preview(host) {
+                return Err(ProfileError::Unsupported(
+                    "the preview can't read airfoil files; click Draw Profile to draw it".into(),
                 ));
             }
             let bytes = host
@@ -206,6 +226,25 @@ pub fn build_airfoil(params: &Params, host: &mut dyn Host) -> Result<Airfoil, Pr
         .without_duplicate_points()
         .and_then(|a| a.repanel(n, Spacing::Cosine))
         .map_err(|e| ProfileError::input("points_per_side", e.to_string()))
+}
+
+/// Whether this run is a dialog's live preview. A host that cannot answer is taken as a run
+/// whose result is kept, so the read is tried.
+fn is_preview(host: &mut dyn Host) -> bool {
+    host.run("plugin.preview", json!({}))
+        .ok()
+        .and_then(|reply| reply.get("preview").and_then(Value::as_bool))
+        .unwrap_or(false)
+}
+
+/// Whether `path` is absolute (Unix, Windows drive or UNC) or starts at the home folder, rather
+/// than relative to the airfoil folder.
+fn is_full_path(path: &str) -> bool {
+    let bytes = path.as_bytes();
+    path.starts_with('/')
+        || path.starts_with('\\')
+        || path.starts_with('~')
+        || (bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':')
 }
 
 /// The sketch-plane points of the profile in mm, Selig order (trailing edge, upper surface,
@@ -296,6 +335,16 @@ mod tests {
     struct FakeHost {
         calls: Vec<(String, Value)>,
         file: Option<Vec<u8>>,
+        preview: bool,
+    }
+
+    impl FakeHost {
+        fn sketch_calls(&self) -> usize {
+            self.calls
+                .iter()
+                .filter(|(c, _)| c.starts_with("sketch."))
+                .count()
+        }
     }
 
     impl Host for FakeHost {
@@ -306,6 +355,7 @@ mod tests {
                     json!({"curve": "s1", "points": 30, "deviation": 0.004})
                 }
                 "sketch.solve" => json!({"profiles": 1}),
+                "plugin.preview" => json!({"preview": self.preview}),
                 _ => json!({}),
             })
         }
@@ -436,10 +486,50 @@ mod tests {
             ),
             "file"
         );
+        for full in [
+            "/home/me/airfoils/goe174.dat",
+            "C:\\airfoils\\goe174.dat",
+            "~/goe174.dat",
+        ] {
+            let params = Params {
+                source: Source::File,
+                file: full.into(),
+                ..Params::default()
+            };
+            match draw(&params, &mut host) {
+                Err(ProfileError::InvalidInput(field, reason)) => {
+                    assert_eq!(field, "file");
+                    assert!(reason.contains("is a full path"), "{reason}");
+                }
+                other => panic!("expected invalid input for {full}, got {other:?}"),
+            }
+        }
         assert!(
-            host.calls.is_empty(),
+            host.sketch_calls() == 0,
             "nothing is drawn when the input is wrong"
         );
+    }
+
+    #[test]
+    fn preview_of_a_file_says_to_draw_instead_of_reading() {
+        let mut host = FakeHost {
+            file: Some(b"Test foil\n1 0\n0.5 0.06\n0 0\n0.5 -0.04\n1 0\n".to_vec()),
+            preview: true,
+            ..FakeHost::default()
+        };
+        let params = Params {
+            source: Source::File,
+            file: "test.dat".into(),
+            ..Params::default()
+        };
+        match draw(&params, &mut host) {
+            Err(ProfileError::Unsupported(reason)) => assert!(reason.contains("Draw Profile")),
+            other => panic!("expected unsupported, got {other:?}"),
+        }
+        assert_eq!(host.sketch_calls(), 0);
+        // A NACA airfoil needs no file, so its preview draws as usual.
+        draw(&Params::default(), &mut host).unwrap();
+        assert!(host.sketch_calls() > 0);
     }
 
     #[test]

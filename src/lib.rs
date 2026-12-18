@@ -65,6 +65,9 @@ mod component {
                         Err(ProfileError::InvalidInput(field, reason)) => {
                             Err(invalid(&format!("params.{field}"), reason))
                         }
+                        Err(ProfileError::Unsupported(reason)) => {
+                            Err(PluginError::Unsupported(reason))
+                        }
                         Err(ProfileError::CommandFailed(command, reason)) => {
                             Err(PluginError::CommandFailed(CommandFailure {
                                 command,

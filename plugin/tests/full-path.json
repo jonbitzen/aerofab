@@ -1,0 +1,7 @@
+{
+  "description": "A full path in the file field is an input error that says to give the name",
+  "entry": "airfoil-profile",
+  "params": { "source": "file", "file": "/home/someone/airfoils/sample_lednicer.dat" },
+  "grants": { "folders": [{ "name": "airfoils", "from": "airfoils", "read": true }] },
+  "expect": { "error": "invalid_input", "message": "is a full path" }
+}
