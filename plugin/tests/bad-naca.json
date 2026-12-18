@@ -1,0 +1,10 @@
+{
+  "description": "A designation that is not four digits names the field",
+  "entry": "airfoil-profile",
+  "params": {
+    "naca": "24x2"
+  },
+  "expect": {
+    "error": "invalid_input"
+  }
+}

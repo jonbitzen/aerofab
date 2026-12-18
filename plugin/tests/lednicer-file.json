@@ -1,0 +1,32 @@
+{
+  "description": "A Lednicer file read through the airfoils grant, drawn as a rib on XZ",
+  "entry": "airfoil-profile",
+  "params": {
+    "source": "file",
+    "file": "sample_lednicer.dat",
+    "chord": 120,
+    "trailing_edge_thickness": 0.6,
+    "points_per_side": 40,
+    "offset": 25,
+    "sketch_name": "Rib 2"
+  },
+  "grants": {
+    "folders": [
+      {
+        "name": "airfoils",
+        "from": "airfoils",
+        "read": true
+      }
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "sketch": "Rib 2",
+        "airfoil": "SAMPLE TEST AIRFOIL",
+        "chord_mm": 120,
+        "profiles": 1
+      }
+    }
+  }
+}

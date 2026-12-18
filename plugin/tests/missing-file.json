@@ -1,0 +1,20 @@
+{
+  "description": "A file that is not in the airfoil folder is an input error",
+  "entry": "airfoil-profile",
+  "params": {
+    "source": "file",
+    "file": "nope.dat"
+  },
+  "grants": {
+    "folders": [
+      {
+        "name": "airfoils",
+        "from": "airfoils",
+        "read": true
+      }
+    ]
+  },
+  "expect": {
+    "error": "invalid_input"
+  }
+}

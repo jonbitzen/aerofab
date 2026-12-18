@@ -1,0 +1,20 @@
+{
+  "description": "NACA 0012 on XY, keeping its own trailing edge, with a linear blend setting ignored",
+  "entry": "airfoil-profile",
+  "params": {
+    "naca": "0012",
+    "chord": 200,
+    "trailing_edge_thickness": 0,
+    "plane": "XY",
+    "sketch_name": "Root"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "sketch": "Root",
+        "chord_mm": 200,
+        "profiles": 1
+      }
+    }
+  }
+}

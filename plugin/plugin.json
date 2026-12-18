@@ -1,0 +1,135 @@
+{
+  "id": "aerofab",
+  "name": "aerofab",
+  "version": "0.1.0",
+  "description": "Model aircraft parts from airfoil coordinates: draws an airfoil profile as a sketch, with a chosen trailing edge thickness.",
+  "min_host_version": "0.67.0",
+  "capabilities": ["commands@0.2"],
+  "updates": { "github": "jonbitzen/aerofab" },
+  "runtime": {
+    "module": "aerofab.wasm",
+    "commands": [
+      "sketch.create",
+      "sketch.spline.fit_tolerance",
+      "sketch.line",
+      "sketch.solve",
+      "sketch.finish"
+    ],
+    "permissions": { "files": [{ "name": "airfoils", "read": true }] },
+    "limits": { "fuel": 4000000000, "memory_mib": 64, "deadline_ms": 30000 },
+    "entries": [
+      {
+        "name": "airfoil-profile",
+        "kind": "command",
+        "effect": "edit",
+        "slots": [{ "kind": "menu", "name": "Sketch", "label": "Airfoil Profile" }],
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-submit-label": "Draw Profile",
+          "properties": {
+            "source": {
+              "title": "Airfoil",
+              "type": "string",
+              "default": "naca",
+              "oneOf": [
+                { "const": "naca", "title": "NACA 4-digit" },
+                { "const": "file", "title": "Coordinate file (.dat)" }
+              ]
+            },
+            "naca": {
+              "title": "NACA designation",
+              "description": "Four digits, such as 2412 or 0012.",
+              "type": "string",
+              "default": "2412",
+              "x-solidcraft-visible-when": { "field": "source", "eq": "naca" }
+            },
+            "file": {
+              "title": "File",
+              "description": "A Selig or Lednicer .dat file in the airfoil folder approved at install, such as goe174.dat (a path below it works too).",
+              "type": "string",
+              "default": "",
+              "x-solidcraft-visible-when": { "field": "source", "eq": "file" }
+            },
+            "chord": {
+              "title": "Chord",
+              "x-solidcraft-section": "Shape",
+              "type": "number",
+              "unit": "mm",
+              "default": 100,
+              "exclusiveMinimum": 0
+            },
+            "trailing_edge_thickness": {
+              "title": "Trailing edge thickness",
+              "description": "0 keeps the airfoil's own.",
+              "type": "number",
+              "unit": "mm",
+              "default": 0.5,
+              "minimum": 0
+            },
+            "blend": {
+              "title": "Blend",
+              "type": "string",
+              "default": "smooth",
+              "oneOf": [
+                { "const": "smooth", "title": "Smooth", "description": "Changes only the rear of the airfoil." },
+                { "const": "linear", "title": "Linear", "description": "Spreads the change over the whole chord (AeroSandbox)." }
+              ]
+            },
+            "blend_distance": {
+              "title": "Blend distance",
+              "description": "How far forward of the trailing edge the blend reaches, as a fraction of the chord.",
+              "type": "number",
+              "default": 0.25,
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "x-solidcraft-visible-when": { "field": "blend", "eq": "smooth" }
+            },
+            "points_per_side": {
+              "title": "Points per side",
+              "description": "Resampled points on each surface, cosine spaced.",
+              "x-solidcraft-section": "Sketch",
+              "x-solidcraft-section-open": false,
+              "type": "integer",
+              "default": 100,
+              "minimum": 10,
+              "maximum": 2000
+            },
+            "tolerance": {
+              "title": "Spline tolerance",
+              "type": "number",
+              "unit": "mm",
+              "default": 0.01,
+              "minimum": 0.0001,
+              "maximum": 1
+            },
+            "plane": {
+              "title": "Plane",
+              "type": "string",
+              "default": "XZ",
+              "oneOf": [
+                { "const": "XZ", "title": "XZ (chord along X, thickness up Z)" },
+                { "const": "XY", "title": "XY (chord along X, thickness along Y)" },
+                { "const": "YZ", "title": "YZ (chord along Y, thickness up Z)" }
+              ]
+            },
+            "offset": {
+              "title": "Offset from plane",
+              "description": "Moves the sketch along +Z for XY, +Y for XZ, +X for YZ: a rib's spanwise station on XZ.",
+              "type": "number",
+              "unit": "mm",
+              "default": 0
+            },
+            "sketch_name": {
+              "title": "Sketch name",
+              "type": "string",
+              "default": "Airfoil"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

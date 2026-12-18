@@ -1,0 +1,65 @@
+// The parts of SolidCraft's plugin interface (package craft:plugin@0.2.0) that aerofab uses,
+// copied unchanged from crates/craft-plugin/wit/plugin.wit in
+// https://github.com/tangency-labs/solidcraft (MIT OR Apache-2.0, Copyright the SolidCraft
+// authors). Only unused interfaces and worlds are left out; the host matches the component's
+// imports against its own copy by name and version.
+package craft:plugin@0.2.0;
+
+interface types {
+    type json = string;
+    record command-failure { command: string, reason: string }
+    record field-failure { field: string, reason: string }
+    variant plugin-error {
+        permission-denied(string),
+        command-failed(command-failure),
+        limit-exceeded(string),
+        invalid-manifest(field-failure),
+        invalid-input(field-failure),
+        trap(string),
+        cancelled,
+        unsupported(string),
+    }
+}
+interface commands {
+    use types.{json, plugin-error};
+    run: func(command: string, args: json) -> result<json, plugin-error>;
+}
+interface log {
+    enum level { debug, info, warn, error }
+    log: func(level: level, message: string);
+}
+interface control {
+    record run-usage {
+        fuel-used: u64,
+        fuel-limit: u64,
+        host-calls-used: u64,
+        host-calls-limit: u64,
+        elapsed-ms: u64,
+        deadline-ms: u64,
+    }
+    usage: func() -> run-usage;
+    progress: func(fraction: f32, message: string);
+    cancelled: func() -> bool;
+}
+interface files {
+    use types.{plugin-error};
+    read-file: func(grant: string, path: string) -> result<list<u8>, plugin-error>;
+    write-file: func(grant: string, path: string, data: list<u8>) -> result<_, plugin-error>;
+}
+interface clock {
+    now: func() -> u64;
+}
+interface entry {
+    use types.{json, plugin-error};
+    execute: func(entry: string, params: json) -> result<json, plugin-error>;
+}
+// command-plugin's other imports (forms, user-storage, design-state, storage) are left out with
+// their interfaces; a component imports only what it uses.
+world command-plugin {
+    import commands;
+    import log;
+    import control;
+    import files;
+    import clock;
+    export entry;
+}
